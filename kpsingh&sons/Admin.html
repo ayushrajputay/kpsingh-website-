@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPSINGH&SONS ENTERPRISES - Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container, .admin-panel {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 2em;
+            color: #764ba2;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        input, button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        button {
+            background: #25D366;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { background: #128C7E; transform: translateY(-2px); }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+        .product-form { margin: 20px 0; }
+        .products-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .product-item {
+            background: #f8f9ff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-btn {
+            background: #dc3545 !important;
+            width: auto !important;
+            padding: 8px 15px !important;
+        }
+        .delete-btn:hover { background: #c82333 !important; }
+        .logout-btn {
+            background: #6c757d !important;
+            margin-top: 20px;
+        }
+        .success { color: #28a745; margin: 10px 0; }
+        .error { color: #dc3545; margin: 10px 0; }
+        @media (max-width: 480px) {
+            .login-container, .admin-panel { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="logo">KPSINGH&SONS ENTERPRISES</div>
+        <h2>🔐 Admin Login</h2>
+        <input type="password" id="adminPassword" placeholder="Enter Admin Password" maxlength="20">
+        <button onclick="login()">Login to Admin Panel</button>
+        <p style="margin-top: 20px; font-size: 0.9em; color: #666;">
+            Default Password: <strong>admin123</strong> (Change it after first login)
+        </p>
+        <button onclick="goToPublicSite()" style="background: #667eea; margin-top: 10px;">👁️ View Public Site</button>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="logo">Admin Dashboard</div>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        
+        <div class="product-form">
+            <h3>➕ Add New Product</h3>
+            <input type="text" id="productName" placeholder="Product Name">
+            <input type="text" id="productPrice" placeholder="Price (₹100-₹999)">
+            <input type="text" id="productEmoji" placeholder="Emoji (📱👕⚡)" maxlength="2">
+            <input type="text" id="productDesc" placeholder="Description (optional)">
+            <button onclick="addProduct()">Add Product</button>
+            <div id="message"></div>
+        </div>
+
+        <h3>📦 Current Products</h3>
+        <div class="products-list" id="productsList"></div>
+    </div>
+
+    <script>
+        // Admin password (CHANGE THIS IMMEDIATELY!)
+        const ADMIN_PASSWORD = 'admin123';
+        
+        // Default products
+        let products = JSON.parse(localStorage.getItem('kpsinghProducts')) || [
+            {name: 'Mobile Accessories', price: '₹99 - ₹499', emoji: '📱', desc: 'Cables, cases, chargers'},
+            {name: 'Readymade Garments', price: '₹199 - ₹999', emoji: '👕', desc: 'T-shirts, shirts'},
+            {name: 'Electronics', price: '₹299 - ₹1999', emoji: '⚡', desc: 'LED, bulbs, gadgets'}
+        ];
+
+        function saveProducts() {
+            localStorage.setItem('kpsinghProducts', JSON.stringify(products));
+            loadProducts();
+        }
+
+        function login() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadProducts();
+            } else {
+                showMessage('❌ Wrong Password!', 'error');
+            }
+        }
+
+        function logout() {
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = document.getElementById('productPrice').value.trim();
+            const emoji = document.getElementById('productEmoji').value.trim() || '🛒';
+            const desc = document.getElementById('productDesc').value.trim();
+
+            if (!name || !price) {
+                showMessage('❌ Name and Price required!', 'error');
+                return;
+            }
+
+            products.unshift({name, price, emoji, desc});
+            saveProducts();
+            
+            // Clear form
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productEmoji').value = '';
+            document.getElementById('productDesc').value = '';
+            
+            showMessage('✅ Product added successfully!', 'success');
+        }
+
+        function deleteProduct(index) {
+            if (confirm('Delete this product?')) {
+                products.splice(index, 1);
+                saveProducts();
+            }
+        }
+
+        function loadProducts() {
+            const list = document.getElementById('productsList');
+            list.innerHTML = products.map((product, index) => `
+                <div class="product-item">
+                    <div>
+                        <span style="font-size: 2em;">${product.emoji}</span>
+                        <div><strong>${product.name}</strong></div>
+                        <div>${product.price}</div>
+                        ${product.desc ? `<div style="font-size: 0.9em; color: #666;">${product.desc}</div>` : ''}
+                    </div>
+                    <button class="delete-btn" onclick="deleteProduct(${index})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = type;
+            setTimeout(() => { msg.textContent = ''; msg.className = ''; }, 3000);
+        }
+
+        function goToPublicSite() {
+            // Generate public site URL (when hosted)
+            window.open('index.html', '_blank');
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('adminPanel').classList.contains('active')) {
+                    addProduct();
+                } else {
+                    login();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
